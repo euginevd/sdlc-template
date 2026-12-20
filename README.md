@@ -5,7 +5,13 @@
 **Start every project with a coding agent and a pipeline that's already safe.**<br>
 Pick a prototype the agent builds and ships on its own, or a production system with a person at every gate.
 
-[Quick start](#quick-start) · [Two profiles](#two-profiles) · [What's inside](#whats-inside) · [What always runs](#what-always-runs) · [Guides](#guides)
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](.python-version)
+[![Terraform](https://img.shields.io/badge/Terraform-1.17-844FBA?logo=terraform&logoColor=white)](infra/aws/api/versions.tf)
+[![Tests](https://img.shields.io/badge/tests-108%20pytest-2EA44F)](#status)
+[![Agent evals](https://img.shields.io/badge/agent%20evals-6%20cases-0B6B74)](.claude/evals/cases.json)
+[![Licence](https://img.shields.io/badge/licence-MIT-0B6B74)](LICENSE)
+
+[Why](#why) · [See it work](#see-it-work) · [Start here](#start-here) · [Quick start](#quick-start) · [Two profiles](#two-profiles) · [What always runs](#what-always-runs) · [Status](#status) · [Guides](#guides)
 
 <br>
 
@@ -24,9 +30,47 @@ It's for one developer or a small team, on Windows with VS Code, deploying to AW
 
 You'll need: a GitHub account with the `gh` CLI, Git Bash or similar, and an AWS account once you're ready to deploy. A private repo needs a paid GitHub plan (Pro or Team) for the `main` ruleset and deploy environments. `setup.sh` installs the rest (Gitleaks, Trivy, lefthook, uv and Terraform).
 
+## See it work
+
+The `new-project` skill asks its questions, then writes only the files your answers need with [`scripts/new-project.py`](scripts/new-project.py). The same script run three ways, and the checks in the prototype it made, straight after the skill's `uv lock` tidy step:
+
+```text
+$ python scripts/new-project.py ../my-project --name my-project --profile prototype --visibility public
+Made ../my-project: prototype, public, 54 files, with the core only.
+
+$ python scripts/new-project.py ../my-project --name my-project --profile prototype --visibility public --aws
+Made ../my-project: prototype, public, 70 files, with AWS.
+
+$ python scripts/new-project.py ../my-project --name my-project --profile production --visibility private --aws --ui
+Made ../my-project: production, private, 86 files, with AWS, screens.
+
+$ cd ../my-project && bash scripts/check.sh python
+Required test coverage of 50.0% reached. Total coverage: 100.00%
+Checked: python
+Passed: uv sync ruff format ruff pyright pytest
+All checks passed.
+```
+
+The prototype gets the 50% coverage floor and production 80%, the same rules file numbered the same way, and nothing it didn't ask for. From there the agent takes the oldest issue, and every PR gets the scans in [What always runs](#what-always-runs).
+
+## Start here
+
+| You are | Read first |
+| --- | --- |
+| Short on time | [See it work](#see-it-work), then the [flow image](guides/assets/flow.png) and [Two profiles](#two-profiles) |
+| Starting a side project or MVP | [Quick start](#quick-start), then [guide 01](guides/01-using-the-template.md) section 4 for the prototype's long run |
+| Bringing it into a team at work | [Two profiles](#two-profiles), [AGENTS.md](AGENTS.md) rules 4 to 6 and [guide 01](guides/01-using-the-template.md) section 5 |
+| Reviewing its security | [What always runs](#what-always-runs), [guide 03](guides/03-security-trade-offs.md) for the accepted risks and [guide 04](guides/04-the-guardrails.md) for each control |
+| Weighing up coding agents | [guide 06](guides/06-secure-agentic-sdlc.md) for the stages and gates, and [guide 07](guides/07-template-decisions.md) for what audits found |
+
+Every file and why it's there: [guide 02](guides/02-the-files.md).
+
 ## Quick start
 
-Open Claude Code in a clone of this repo on your machine and say *"New project"*. It asks the name, your intent, the profile and which parts you need, all at once, then creates the repo with only the files those need, the docs and a backlog of issues. A prototype then builds the whole backlog on its own, for hours, with a check or a fresh reviewer passing each gate ([guide 01](guides/01-using-the-template.md) sections 2 and 4). Or by hand, copying everything:
+| Route | What you do | What you get |
+| --- | --- | --- |
+| Agent-led (recommended) | Open Claude Code in a clone of this repo on your own machine and say *"New project"* | It asks everything once, writes only the files you need, creates and protects the repo and files the backlog as issues. A prototype then builds the backlog on its own, for hours ([guide 01](guides/01-using-the-template.md) sections 2 and 4) |
+| By hand | The commands below | Every file, kept or not. You then delete what you don't use and fill in the docs yourself ([guide 01](guides/01-using-the-template.md) section 2) |
 
 ```bash
 gh repo create my-project --template euginevd/sdlc-template --public --clone  # --private for a work project
@@ -35,11 +79,7 @@ bash scripts/setup.sh         # tools and the Git hooks
 bash scripts/protect-main.sh  # security features, the main ruleset, main-only deploys
 ```
 
-Then tell your coding agent:
-
-> Kick off my-project: *your notes on the business, the problem, the users and the stack*
-
-It checks your machine and asks whether this is a prototype or production. A prototype's agent then drafts the docs from your notes and keeps going: *"Build the sign-up page"* builds it, and once you say the batch is ready, opens one PR, merges and ships it to `dev`. In production it waits for your approval at each gate, and *"Commit and push"* starts the PR. Every step: [guides/01-using-the-template.md](guides/01-using-the-template.md).
+Either way the agent then asks whether this is a prototype or production, if the spec doesn't say. A prototype keeps building and ships each PR to `dev` once its checks pass. In production it waits for your approval at each gate, and *"Commit and push"* starts the PR.
 
 ## Two profiles
 
@@ -82,6 +122,18 @@ The same in both profiles:
 
 What it doesn't cover is written down too: [guides/03-security-trade-offs.md](guides/03-security-trade-offs.md) lists each risk accepted for speed, with its fix.
 
+## Status
+
+| State | What |
+| --- | --- |
+| Tested on every change | 108 pytest tests over the scripts, hooks, project builder and starter API, run by `check.sh` and in CI on each PR that touches them, plus the rule checks on every PR |
+| Agent evals | 6 cases that ask Claude Code, in plan mode, what it would do and check the answer still follows [AGENTS.md](AGENTS.md). The `agent-evals` workflow runs them when an agent rule changes, once the `ANTHROPIC_API_KEY` secret is set |
+| Proven in projects | Rules and lessons came back from projects built with it, such as travel-claims and trading-desk ([changelog](CHANGELOG.md)), and the AWS ones are in [docs/aws/lessons.md](docs/aws/lessons.md). Each project's deploys live in that project, not here |
+| Not proven here | This repo deploys nothing itself, and long unattended prototype runs leave their record in each project's PRs, not here. The risks it accepts for speed are in [guide 03](guides/03-security-trade-offs.md) |
+| Open work | The [issues labelled `template`](https://github.com/euginevd/sdlc-template/issues?q=is%3Aissue+is%3Aopen+label%3Atemplate) |
+
+The counts are generated: run `uv run python scripts/readme-counts.py --write` when tests or evals change, and a test fails while they're out of date.
+
 ## Guides
 
 1. [Using the template](guides/01-using-the-template.md): what you say and the agent does, from empty repo to deployed app.
@@ -93,4 +145,6 @@ What it doesn't cover is written down too: [guides/03-security-trade-offs.md](gu
 7. [Template decisions](guides/07-template-decisions.md): what audits found, and the decisions made.
 8. [Incident runbook](guides/08-incident-runbook.md): when a package, action or token is compromised.
 
-To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md); report vulnerabilities through [SECURITY.md](SECURITY.md). [MIT licence](LICENSE).
+---
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [MIT licence](LICENSE)

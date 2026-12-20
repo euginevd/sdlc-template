@@ -41,6 +41,7 @@ The starter's `api`; the tooling above doesn't need it.
 3. **CONTRIBUTING.md**: how a person or agent sets up and makes a change.
 4. **SECURITY.md**: how to report a vulnerability privately.
 5. **LICENSE**: MIT; replace it per project.
+6. **CHANGELOG.md** and **CODE_OF_CONDUCT.md**: the template's own changes and conduct rules. Template only.
 
 ### 2.2 Project docs (core)
 
@@ -107,6 +108,7 @@ All core, except `cost-report.py`, which only an AWS project needs.
 14. **scripts/autopilot.sh**: a prototype's long run: `start [hours]`, `stop "<why>"` and `status`. While it's on, the Stop hook sends the agent back to the next open issue.
 15. **scripts/tests/**: tests for the scripts; they run with the apps' tests.
 16. **profiles/prototype-AGENTS.md**: a prototype's `AGENTS.md`, shorter and autonomous, with the same rule numbers; its floor matches the full one word for word (`test_profiles.py`). Template only.
+17. **scripts/readme-counts.py**: keeps the test and agent eval counts in the README current; `--write` updates them, and `test_readme_counts.py` fails while they're stale. Template only.
 
 ### 3.4 Agent setup (core)
 
