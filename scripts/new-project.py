@@ -28,6 +28,10 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST: list[tuple[str, set[str]]] = [
     # The template's own files: making projects, its README and its guides.
     ("README.md", {"template"}),
+    ("CHANGELOG.md", {"template"}),
+    ("CODE_OF_CONDUCT.md", {"template"}),
+    ("scripts/readme-counts.py", {"template"}),
+    ("scripts/tests/test_readme_counts.py", {"template"}),
     ("profiles/*", {"template"}),
     (".claude/skills/new-project/*", {"template"}),
     ("scripts/new-project.py", {"template"}),
